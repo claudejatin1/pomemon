@@ -189,7 +189,7 @@ export class Model {
     if (this.faceMat) { this.blinkT -= dt; if (this.asleep) this.faceMat.userData.blink.value = 1; else if (this.blinkT < 0) { this.faceMat.userData.blink.value = 1; if (this.blinkT < -0.11) { this.blinkT = 1.5 + Math.random() * 4; this.faceMat.userData.blink.value = 0; } } }
   }
   flash(color, a) { for (const m of this.mats) if (m.userData.flash) { const c = rgb(color); m.userData.flash.value.set(c[0], c[1], c[2], a); } }
-  dispose() { this.mixer.stopAllAction(); this.mats.forEach((m) => m.dispose()); this.fl.forEach((f) => f.material.dispose()); this.root.removeFromParent(); }
+  dispose() { this.mixer.stopAllAction(); this.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); this.mats.forEach((m) => m.dispose()); this.fl.forEach((f) => f.material.dispose()); this.root.removeFromParent(); }
 }
 
 /* ---------- procedural animation, baked into clips ---------- */

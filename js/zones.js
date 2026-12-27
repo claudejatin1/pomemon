@@ -5,7 +5,7 @@ import { IND } from './arena.js';
 import { Kit, mat } from './kit.js';
 import { rgb, flameMesh, shared } from './rig.js';
 import { groundDetail, sign } from './textures.js';
-import { noise, mulberry, hash, smooth, lerp, clamp, TAU, clock, wait, easeInOut, linear } from './util.js';
+import { freeScene, noise, mulberry, hash, smooth, lerp, clamp, TAU, clock, wait, easeInOut, linear } from './util.js';
 import { FX } from './fx.js';
 export const C = 2;
 const NAMES = { lab: "Wren's Laboratory", gym0: 'Verdant Hall', gym1: 'Tidewell Gym', gym2: 'Bedrock Hall', gym3: 'Stormcoil Gym', gym4: 'Duskmoor Manor', gym5: 'Forge Temple', gym6: 'Glacier Palace', gym7: 'Aurelian Observatory', champion: 'Hall of Crowns', echo: 'Echo Cavern', glimmer: 'Glimmer Grotto', hideout: 'Eclipse Hideout', vault: 'Vault of Ages' };
@@ -43,7 +43,7 @@ export class Zone {
   }
   buildHall() {
     const T = this.th, K = new Kit(), G = new Kit(), id = this.id, open = (i, j) => { const c = this.ch(i, j); return j >= 0 && j < this.h && i >= 0 && i < this.w && c !== '#'; }; const X = this.w * C, Z = this.h * C;
-    const fm = new THREE.MeshStandardMaterial({ map: mat('tiles').map.clone(), color: T.g[0], roughness: T.fire ? 0.6 : 0.4 }); fm.map.repeat.set(this.w / 2, this.h / 2); fm.map.needsUpdate = true; if (T.leaf) { fm.map = groundDetail(); fm.map.wrapS = fm.map.wrapT = THREE.RepeatWrapping; fm.color.set('#8fd05a'); fm.map = null; } const holes = this.map.some((r) => r.includes('~')); const F = new THREE.Mesh(new THREE.PlaneGeometry(X, Z), fm); F.rotation.x = -Math.PI / 2; F.receiveShadow = true;
+    const fm = new THREE.MeshStandardMaterial({ map: mat('tiles').map.clone(), color: T.g[0], roughness: T.fire ? 0.6 : 0.4 }); fm.map.userData = { own: true }; fm.map.repeat.set(this.w / 2, this.h / 2); fm.map.needsUpdate = true; if (T.leaf) { fm.map = groundDetail(); fm.map.wrapS = fm.map.wrapT = THREE.RepeatWrapping; fm.color.set('#8fd05a'); fm.map = null; } const holes = this.map.some((r) => r.includes('~')); const F = new THREE.Mesh(new THREE.PlaneGeometry(X, Z), fm); F.rotation.x = -Math.PI / 2; F.receiveShadow = true;
     if (!holes) this.scene.add(F); else { const L = []; this.each((c, i, j) => { if (!'~abcd'.includes(c)) L.push(this.at(i, j)); }); const g = new THREE.BoxGeometry(C, 0.7, C), I = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: mat('tiles').map, color: T.g[0], roughness: 0.4 }), L.length), M = new THREE.Matrix4(); L.forEach((q, k) => I.setMatrixAt(k, M.makeTranslation(q.x, -0.35, q.z))); I.receiveShadow = true; this.scene.add(I); const wm = new THREE.ShaderMaterial({ uniforms: { t: shared.time }, vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 p; uniform float t; void main(){ vec2 q=p.xy; float a=sin(q.x*1.6+t*1.3+sin(q.y*1.9-t))+sin(q.y*2.1+t*.9+sin(q.x*1.2+t)); float c=pow(abs(a)*.5,3.); vec3 k=mix(vec3(.05,.42,.62),vec3(.2,.74,.85),a*.25+.5); gl_FragColor=vec4(k+c*.35,1.); }' }); const W = new THREE.Mesh(new THREE.PlaneGeometry(X, Z), wm); W.rotation.x = -Math.PI / 2; W.position.y = -0.32; this.scene.add(W); }
     const r = mulberry(hash(id)); let ti = 0;
     this.each((c, i, j) => {
@@ -117,5 +117,5 @@ export class Zone {
   }
   setup_champion() { this.openDoor(3, true); const F = this.game.S.flags; ['elite1', 'elite2', 'rival4'].forEach((f, i) => { if (F['beat_' + f]) this.openDoor(2 - i, true); }); }
   setup_hideout() { if (this.game.S.flags.beat_sable) this.openDoor(0, true); }
-  dispose() { this.fx.live?.clear?.(); this.scene.traverse((o) => { if (o.isMesh && o.geometry && !o.isSkinnedMesh) o.geometry.dispose(); }); }
+  dispose() { this.fx.live?.clear?.(); freeScene(this.scene); }
 }

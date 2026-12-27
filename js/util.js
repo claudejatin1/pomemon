@@ -60,3 +60,15 @@ export function ridged(x, y, oct = 4) { let s = 0, a = 0.5, n = 0; for (let i = 
 export const angleTo = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 export const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Frees what a throwaway scene owns: geometry, shadow maps and textures marked with userData.own.
+export function freeScene(scene, keep = () => false) {
+  scene.traverse((o) => {
+    if (o.isLight) { o.dispose?.(); return; }
+    if (o.isPoints) { o.geometry.dispose(); return; }
+    if (!o.isMesh || o.isSkinnedMesh) return;
+    if (o.isInstancedMesh) o.dispose();
+    if (!keep(o)) o.geometry.dispose();
+    const map = o.material?.map; if (map?.userData.own) { map.dispose(); o.material.dispose(); }
+  });
+}

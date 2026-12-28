@@ -27,9 +27,14 @@ An original open-world creature-collecting RPG for desktop and mobile browsers, 
 | Menu | Escape | Menu button |
 | Map, bag, quests, Kindex | M, B, Q, K | Menu |
 
-## Cheat code
+## Cheat codes
 
-Open Menu, then Settings, then Cheat codes, and enter `COMETCANDY`. Unlimited Comet Candy appears in the bag under Remedies, and each one raises a creature by one level, up to level 70. Enter the code again to switch it off.
+Open Menu, then Settings, then Cheat codes, and enter a code. Enter it again to switch it off.
+
+| Code | Effect |
+| --- | --- |
+| `COMETCANDY` | Unlimited Comet Candy, under Remedies. Each one raises a creature by one level, up to level 70. |
+| `AURORAPRISM` | Unlimited Aurora Prisms, under Prisms. They catch any creature at any health, including the ones other trainers send out. Catching a trainer's last creature wins the battle. |
 
 ## Code
 

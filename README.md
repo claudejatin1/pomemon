@@ -49,7 +49,7 @@ Plain ES modules with no build step. `js/main.js` runs the game loop and connect
 | Story and progress | `story`, `progress`, `inventory`, `saveSystem` |
 | Interface | `ui`, `menus`, `icons`, `viewer`, `input`, `audio` |
 
-After changing the source, rebuild the single file with `npm i --no-save esbuild && node tools/bundle.mjs`.
+After changing anything in `js/` or `style.css`, run the build below before pushing. It gives every file a new version in `index.html`, so players get the update on their next refresh, and rebuilds the single file: `npm i --no-save esbuild && node tools/bundle.mjs`.
 
 ## Licences
 

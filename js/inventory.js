@@ -16,8 +16,13 @@ export const sellPrice = (id) => ITEMS[id].sell ?? Math.floor((ITEMS[id].price |
 
 // Cheat codes typed in Settings. Entering a code again switches it off.
 export const CHEATS = { COMETCANDY: { item: 'cometcandy', on: 'Unlimited Comet Candy is in your bag, under Remedies.', off: 'The Comet Candy cheat is off.' }, AURORAPRISM: { item: 'auroraprism', on: 'Unlimited Aurora Prisms are in your bag, under Prisms.', off: 'The Aurora Prism cheat is off.' } };
+const typos = (a, b) => { // how many letters differ, so a phone keyboard slip still counts
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+};
 export function enterCheat(g, text) {
-  const cheat = CHEATS[text.toUpperCase().replace(/[^A-Z0-9]/g, '')]; if (!cheat) return null;
+  const t = text.normalize('NFKD').toUpperCase().replace(/[^A-Z0-9]/g, ''), key = Object.keys(CHEATS).find((k) => typos(k, t) <= 2), cheat = CHEATS[key]; if (!cheat) return null;
   g.cheats ||= {}; const on = !g.cheats[cheat.item]; g.cheats[cheat.item] = on;
   if (on) g.bag[cheat.item] = 1; else delete g.bag[cheat.item];
   return { on, item: cheat.item, text: on ? cheat.on : cheat.off };

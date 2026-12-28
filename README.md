@@ -27,6 +27,10 @@ An original open-world creature-collecting RPG for desktop and mobile browsers, 
 | Menu | Escape | Menu button |
 | Map, bag, quests, Kindex | M, B, Q, K | Menu |
 
+## Cheat code
+
+Open Menu, then Settings, then Cheat codes, and enter `COMETCANDY`. Unlimited Comet Candy appears in the bag under Remedies, and each one raises a creature by one level, up to level 70. Enter the code again to switch it off.
+
 ## Code
 
 Plain ES modules with no build step. `js/main.js` runs the game loop and connects the systems.
